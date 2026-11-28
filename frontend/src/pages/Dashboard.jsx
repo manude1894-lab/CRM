@@ -34,7 +34,7 @@ function StatCard({ label, value, hint, attention, icon, tone = "navy", onClick 
   const hot = attention && value > 0;
   return (
     <button onClick={onClick}
-      className="text-left bg-white rounded-xl border border-gray-200/70 shadow-[0_1px_2px_rgba(16,24,40,0.04)] px-4 py-4 hover:border-brand-200 hover:shadow-md transition-all group">
+      className="text-left bg-white rounded-2xl border border-[#ECEAE4] shadow-[0_1px_3px_rgba(60,50,20,0.05)] px-4 py-4 hover:border-brand-200 hover:shadow-md transition-all group">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="text-xs font-medium text-gray-500 leading-snug line-clamp-2">{label}</div>
@@ -53,7 +53,7 @@ function StatCard({ label, value, hint, attention, icon, tone = "navy", onClick 
 
 function Panel({ title, right, children }) {
   return (
-    <section className="bg-white rounded-xl border border-gray-200/70">
+    <section className="bg-white rounded-2xl border border-[#ECEAE4] shadow-[0_1px_3px_rgba(60,50,20,0.05)]">
       <header className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
         <h3 className="text-sm font-semibold text-gray-800">{title}</h3>
         {right}
@@ -69,7 +69,7 @@ function PendingApprovals({ rows, onOpen }) {
   const LEVELS = [["Compliance", "Awaiting Compliance Approval"], ["Approver", "Awaiting Final Approval"]];
   const shown = rows.filter((r) => r.level === level);
   return (
-    <section className="bg-white rounded-xl border border-gray-200/70">
+    <section className="bg-white rounded-2xl border border-[#ECEAE4] shadow-[0_1px_3px_rgba(60,50,20,0.05)]">
       <div className="flex flex-wrap gap-1 px-3 pt-2 border-b border-gray-100" role="tablist">
         {LEVELS.map(([key, label]) => (
           <button key={key} role="tab" aria-selected={level === key} onClick={() => setLevel(key)}
