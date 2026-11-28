@@ -99,7 +99,7 @@ export default function SectionIndex({ missing = [], topRef, jumpToFirst = false
     );
   };
   return (
-    <nav ref={navRef} style={{ top }} aria-label="Form sections" className="sticky z-10 -mx-6 px-6 py-2 bg-white/95 backdrop-blur border-b border-gray-100">
+    <nav ref={navRef} style={{ top }} aria-label="Form sections" className="sticky z-10 -mx-2 px-2 py-2 rounded-xl bg-white/95 backdrop-blur border border-gray-100 shadow-sm">
       <div className="flex gap-1.5 overflow-x-auto pb-0.5">
         {chip("Client info", null)}
         {sections.map((s) => chip(s.title, s))}

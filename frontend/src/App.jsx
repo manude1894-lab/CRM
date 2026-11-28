@@ -122,7 +122,8 @@ export default function App() {
   const go = (key) => { setJumpTo(key === page ? { nonce: Date.now() } : null); setPage(key); if (isPhone) setSidebarOpen(false); };
 
   return (
-    <div className="flex h-screen bg-gray-50 overflow-hidden">
+    // Triam 29-11-2026 look: a warm ivory canvas with the menu as a floating white panel.
+    <div className="flex h-screen bg-canvas overflow-hidden">
       {/* Accessibility (review 22-11-2026): keyboard users skip the menu straight to the page. Shown when focused. */}
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2 focus:rounded-lg focus:bg-white focus:text-brand-700 focus:shadow-lg focus:text-sm focus:font-semibold">Skip to content</a>
       {/* Sidebar — beside the page on a computer; over the page on a phone. */}
@@ -131,28 +132,25 @@ export default function App() {
         // On a phone, swiping the menu to the left closes it.
         onTouchStart={isPhone ? (e) => setTouchX(e.touches[0].clientX) : undefined}
         onTouchEnd={isPhone ? (e) => { if (touchX !== null && e.changedTouches[0].clientX - touchX < -60) setSidebarOpen(false); setTouchX(null); } : undefined}
-        // Triam 22-11-2026: navy sidebar with gold accents (the brand's colours).
-        className={`relative flex-shrink-0 flex flex-col bg-gradient-to-b from-[#132f4c] to-[#0b1d31] text-white transition-all duration-200 ${
-        isPhone ? `fixed inset-y-0 left-0 z-40 w-64 shadow-xl ${sidebarOpen ? "" : "hidden"}` : sidebarOpen ? "w-60" : "w-16"}`}>
+        // Triam 29-11-2026: a floating white panel (navy and gold accents) on the ivory canvas.
+        className={`relative flex-shrink-0 flex flex-col overflow-hidden bg-white border border-[#ECE6D8] transition-all duration-200 ${
+        isPhone ? `fixed inset-y-0 left-0 z-40 w-64 rounded-r-[22px] shadow-xl ${sidebarOpen ? "" : "hidden"}`
+          : `my-3.5 ml-3.5 rounded-[22px] shadow-[0_12px_32px_rgba(26,58,92,0.10),0_1px_2px_rgba(26,58,92,0.06)] ${sidebarOpen ? "w-60" : "w-16"}`}`}>
         {/* Brand row. Open: wordmark with the panel toggle at its right. Folded: the trident mark,
             which turns into the expand toggle on hover. Ctrl+B also toggles; on a phone the menu
             closes by swipe or backdrop. */}
-        <div className={`group relative flex items-center h-20 border-b border-white/10 ${sidebarOpen ? "px-2 gap-1.5" : "justify-center px-2"}`}>
-          {/* Triam 28-11-2026: the logo as on the sign-in page (black and gold on a white card), everywhere. */}
+        <div className={`group relative flex flex-shrink-0 items-center h-[76px] border-b border-[#F0EBE0] ${sidebarOpen ? "px-5 justify-between" : "justify-center px-2"}`}>
+          {/* The logo as on the sign-in page: black letters, gold trident. */}
           {sidebarOpen ? (
-            <span className="flex flex-1 h-14 items-center justify-center rounded-xl bg-white shadow-md shadow-black/20">
-              <img src="/triam-wordmark.png" alt="TRIAM" className="h-10 w-auto" />
-            </span>
+            <img src="/triam-wordmark.png" alt="TRIAM" className="h-10 w-auto" />
           ) : (
-            <span className={`inline-flex items-center rounded-lg bg-white p-1.5 shadow-md shadow-black/20 ${isPhone ? "" : "transition-opacity group-hover:opacity-0"}`}>
-              <img src="/triam-trident.png" alt="TRIAM" className="h-8 w-auto" />
-            </span>
+            <img src="/triam-trident.png" alt="TRIAM" className={`h-9 w-auto ${isPhone ? "" : "transition-opacity group-hover:opacity-0"}`} />
           )}
           {!isPhone && (
             <button onClick={() => setSidebarOpen((o) => !o)} title={`${sidebarOpen ? "Collapse" : "Expand"} menu (Ctrl+B)`}
               aria-label={sidebarOpen ? "Collapse menu" : "Expand menu"}
-              className={`w-8 h-8 rounded-lg flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10 transition-all ${
-                sidebarOpen ? "flex-shrink-0" : "absolute inset-0 m-auto opacity-0 group-hover:opacity-100 focus-visible:opacity-100"}`}>
+              className={`w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-all ${
+                sidebarOpen ? "-mr-2" : "absolute inset-0 m-auto opacity-0 group-hover:opacity-100 focus-visible:opacity-100"}`}>
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="3" y="4" width="18" height="16" rx="3" />
                 <path d="M9 4v16" />
@@ -162,26 +160,25 @@ export default function App() {
           )}
         </div>
 
-        <nav className="flex-1 py-2 space-y-0.5 overflow-y-auto px-2">
+        <nav className="flex-1 py-2 space-y-0.5 overflow-y-auto px-2.5">
           {navItems.map((item, i) => (
             <React.Fragment key={item.key}>
             {item.group && item.group !== navItems[i - 1]?.group && (sidebarOpen
-              ? <div className="px-3 pt-5 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-white/60">{item.group}</div>
-              : <div className="mx-3 my-2 border-t border-white/10" />)}
+              ? <div className="px-3 pt-5 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#A3967A]">{item.group}</div>
+              : <div className="mx-3 my-2 border-t border-[#F0EBE0]" />)}
             <button onClick={() => go(item.key)}
               title={sidebarOpen ? undefined : item.label}
               aria-current={page === item.key ? "page" : undefined}
-              className={`relative w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] transition-colors text-left ${sidebarOpen ? "" : "justify-center"} ${
-                page === item.key ? "bg-white/10 text-white" : "text-white/70 hover:bg-white/5 hover:text-white"}`}>
-              {page === item.key && <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-gold" />}
-              <Icon name={item.icon} size={18} className={`flex-shrink-0 ${page === item.key ? "text-gold" : "text-white/50"}`} />
+              className={`relative w-full flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] transition-colors text-left ${sidebarOpen ? "" : "justify-center"} ${
+                page === item.key ? "bg-brand-600 text-white shadow-[0_6px_16px_rgba(26,58,92,0.25)]" : "text-[#3F3A30] hover:bg-[#F7F2E6]"}`}>
+              <Icon name={item.icon} size={18} className={`flex-shrink-0 ${page === item.key ? "text-[#E9C46A]" : "text-[#A88A3D]"}`} />
               {sidebarOpen && <span className={`flex-1 ${page === item.key ? "font-semibold" : "font-medium"}`}>{item.label}</span>}
             </button>
             </React.Fragment>
           ))}
         </nav>
         {sidebarOpen && (
-          <div className="px-5 py-3 border-t border-white/10 text-[10px] text-white/60 tracking-wide">Triam Management Services · CRM</div>
+          <div className="px-5 py-3 border-t border-[#F0EBE0] text-[10px] text-[#A3967A] tracking-wide">Triam Management Services · CRM</div>
         )}
       </aside>
 
@@ -198,7 +195,7 @@ export default function App() {
           <ChangePasswordModal onClose={() => setPasswordOpen(false)} onChanged={clearPasswordWarning}
             reason={passwordWarning ? "This account still uses a default password." : null} />
         )}
-        <header className="flex items-center justify-between gap-2 px-3 md:px-6 h-16 bg-white/90 backdrop-blur border-b border-gray-200/70">
+        <header className="flex items-center justify-between gap-2 px-3 md:px-6 h-16 flex-shrink-0">
           {/* On a phone the menu is hidden until opened from here; on a computer the toggle is in the sidebar. */}
           {isPhone ? (
             <button onClick={() => setSidebarOpen(true)} title="Open menu" aria-label="Open menu"

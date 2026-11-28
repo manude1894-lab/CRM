@@ -17,6 +17,7 @@ export default {
           900: "#08131f",
         },
         gold: "#E8B84B",
+        canvas: "#F4F1EA", // Triam 29-11-2026: the warm ivory page background
       },
       // Triam 28-11-2026: text a little larger across the screens (12 -> 13 px, 14 -> 14.5 px).
       fontSize: {
