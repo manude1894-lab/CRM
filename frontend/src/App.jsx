@@ -137,10 +137,10 @@ export default function App() {
         {/* Brand row. Open: wordmark with the panel toggle at its right. Folded: the trident mark,
             which turns into the expand toggle on hover. Ctrl+B also toggles; on a phone the menu
             closes by swipe or backdrop. */}
-        <div className={`group relative flex items-center h-20 border-b border-white/10 ${sidebarOpen ? "px-5 justify-between" : "justify-center px-2"}`}>
+        <div className={`group relative flex items-center h-20 border-b border-white/10 ${sidebarOpen ? "px-2 gap-1.5" : "justify-center px-2"}`}>
           {/* Triam 28-11-2026: the logo as on the sign-in page (black and gold on a white card), everywhere. */}
           {sidebarOpen ? (
-            <span className="inline-flex items-center rounded-xl bg-white px-3 py-1.5 shadow-md shadow-black/20">
+            <span className="flex flex-1 h-14 items-center justify-center rounded-xl bg-white shadow-md shadow-black/20">
               <img src="/triam-wordmark.png" alt="TRIAM" className="h-10 w-auto" />
             </span>
           ) : (
@@ -152,7 +152,7 @@ export default function App() {
             <button onClick={() => setSidebarOpen((o) => !o)} title={`${sidebarOpen ? "Collapse" : "Expand"} menu (Ctrl+B)`}
               aria-label={sidebarOpen ? "Collapse menu" : "Expand menu"}
               className={`w-8 h-8 rounded-lg flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10 transition-all ${
-                sidebarOpen ? "-mr-2" : "absolute inset-0 m-auto opacity-0 group-hover:opacity-100 focus-visible:opacity-100"}`}>
+                sidebarOpen ? "flex-shrink-0" : "absolute inset-0 m-auto opacity-0 group-hover:opacity-100 focus-visible:opacity-100"}`}>
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="3" y="4" width="18" height="16" rx="3" />
                 <path d="M9 4v16" />
