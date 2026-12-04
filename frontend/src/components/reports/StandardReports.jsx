@@ -255,7 +255,7 @@ export default function StandardReports() {
                 <option value="">All</option>
                 {tags.items.map((i) => <option key={i.code} value={i.code}>{i.label}</option>)}
               </Select></Field></div>
-              <div className="w-48"><Field label="Anchor RM"><Select value={params.rm_id} onChange={setParam("rm_id")}>
+              <div className={BY_CLIENT.includes(key) ? "w-56" : "w-48"}><Field label={BY_CLIENT.includes(key) ? "Anchor / Non-anchor RM" : "Anchor RM"}><Select value={params.rm_id} onChange={setParam("rm_id")}>
                 <option value="">All</option>
                 {rms.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
               </Select></Field></div>

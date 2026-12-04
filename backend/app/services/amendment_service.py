@@ -359,7 +359,7 @@ def view(db: Session, acc: Account, user: User) -> dict:
     req = open_request(db, acc.id)
     approver = has_permission(user, "client.approve")
     out = {"amendable": is_amendable(acc) and acc.profile_status != wf.EXITED, "request": None, "diff": None,
-           "preview": None, "previous": None, "actions": []}
+           "preview": None, "previous": None, "actions": [], "blocked_reason": None, "pending_with": []}
     if req is not None:
         out["request"] = req
         if req.status == ApprovalStatus.DRAFT.value:
@@ -372,8 +372,14 @@ def view(db: Session, acc: Account, user: User) -> dict:
                 out["previous"] = db.get(ApprovalRequest, req.previous_request_id)
         else:  # Pending
             out["diff"] = req.changes
-            if approver and not access_control.same_person(req.maker, user) and not access_control.is_clients_rm(db, acc, user):
+            if approver and access_control.same_person(req.maker, user):
+                out["blocked_reason"] = "You submitted this amendment, so another approver must review it"
+            elif approver and access_control.is_clients_rm(db, acc, user):
+                out["blocked_reason"] = "You are this client's RM, so another approver must review it"
+            elif approver:
                 out["actions"] += ["approve", "reject"]
+            if out.get("blocked_reason") or not approver:  # Triam UAT 01-12-2026: say who can approve it
+                out["pending_with"] = wf.pending_with(db, [req]).get(req.id, [])
             if req.maker_id == user.id or approver:
                 out["actions"].append("withdraw")
     elif out["amendable"]:

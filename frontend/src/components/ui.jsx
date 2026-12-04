@@ -356,7 +356,7 @@ export const DateInput = ({ value, onChange, min, max, disabled, className = "",
     <div className={`relative ${className.includes("w-") ? "" : "w-full"}`}>
       <input {...fieldLabel} {...rest} type="text" inputMode="numeric" value={text} placeholder={placeholder} disabled={disabled} required={required}
         onChange={onType} onBlur={() => commit(text)} title={problem || "DD MM YYYY"}
-        className={`w-full border rounded-lg pl-3 pr-9 py-2 text-sm focus:outline-none focus:ring-1 disabled:bg-gray-50 disabled:text-gray-500 ${problem ? "border-red-300 focus:border-red-400 focus:ring-red-100" : "border-gray-200 focus:border-brand-400 focus:ring-brand-100"} ${className}`} />
+        className={`w-full border rounded-lg pl-3 pr-9 py-2 text-sm focus:outline-none focus:ring-1 disabled:bg-gray-50 ${problem ? "border-red-300 focus:border-red-400 focus:ring-red-100" : "border-gray-200 focus:border-brand-400 focus:ring-brand-100"} ${className}`} />
       <button type="button" onClick={openCalendar} disabled={disabled} tabIndex={-1} title="Choose from calendar"
         className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1 text-gray-500 hover:text-brand-600 disabled:opacity-40">
         <Icon name="calendar" size={16} />

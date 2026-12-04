@@ -467,6 +467,32 @@ def inbox(db: Session, user: User, status: str = ApprovalStatus.PENDING.value,
             and _in_my_queue(r, user, status)]
 
 
+def pending_with(db: Session, reqs: list[ApprovalRequest]) -> dict[int, list[str]]:
+    """Triam UAT 01-12-2026: the Compliance Approval menu shows who each pending request waits with - the people
+    who may decide it now (never its maker or the client's RM, under any login; one name per person)."""
+    users = [u for u in db.query(User).filter(User.is_active == True).all() if not u.is_super_admin]  # noqa: E712
+    out: dict[int, list[str]] = {}
+    for r in reqs:
+        if r.status != ApprovalStatus.PENDING.value or r.account is None:
+            continue
+        if r.request_type == "client_profile":
+            if stage_of(r) == STAGE_APPROVER:
+                ok = [u for u in users if _is_final_approver_for(u, r, db)]
+            else:
+                ok = [u for u in users if _is_checker_for(u, r)]
+        else:  # an amendment: any CO / MLRO other than its maker (amendment_service._assert_checker)
+            ok = [u for u in users if has_permission(u, "client.approve") and not access_control.same_person(r.maker, u)]
+        names, seen = [], set()
+        for u in ok:
+            if u.person_key in seen or has_permission(u, "read_only") or access_control.is_clients_rm(db, r.account, u) \
+                    or not access_control.user_can_access_account(db, r.account, u):
+                continue
+            seen.add(u.person_key)
+            names.append(u.name)
+        out[r.id] = sorted(names)
+    return out
+
+
 def _in_my_queue(r: ApprovalRequest, user: User, status: str) -> bool:
     """Compliance and Inquiry see everything (Inquiry to look only, Triam UAT 05-11-2026); an Approver
     sees new clients at (or past) the Approver step."""

@@ -77,7 +77,9 @@ def status_action(account_id: int, data: StatusActionRequest, db: Session = Depe
 @router.get("/approvals", response_model=list[ApprovalRead], summary="Compliance inbox (all request types)")
 def approvals_inbox(status: str = "Pending", request_type: Optional[str] = None, db: Session = Depends(get_db),
                     user: User = Depends(require_any_permission("client.approve", "client.final_approve", "read_only"))):
-    return [ApprovalRead.from_row(r) for r in wf.inbox(db, user, status, request_type)]
+    rows = wf.inbox(db, user, status, request_type)
+    waiting = wf.pending_with(db, rows)
+    return [ApprovalRead.from_row(r).model_copy(update={"pending_with": waiting.get(r.id, [])}) for r in rows]
 
 
 # ─── Client amendments (BRD §11) ────────────────────────────────────────────
@@ -88,7 +90,7 @@ def _amendment(db: Session, acc, user: User) -> AmendmentState:
         amendable=v["amendable"], diff=v["diff"], preview=v["preview"], actions=v["actions"],
         request=ApprovalRead.from_row(v["request"]) if v["request"] else None,
         previous=ApprovalRead.from_row(v["previous"]) if v["previous"] else None,
-        documents=v.get("documents", []),
+        documents=v.get("documents", []), blocked_reason=v.get("blocked_reason"), pending_with=v.get("pending_with", []),
     )
 
 

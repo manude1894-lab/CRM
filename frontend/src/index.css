@@ -36,8 +36,51 @@ html, body, #root {
     background-color: #f8fafc;
   }
   table tbody tr { transition: background-color 0.12s ease; }
-  /* Tick boxes and radio buttons in Triam navy instead of the browser blue. */
-  input[type="checkbox"], input[type="radio"] { accent-color: #1a3a5c; }
+  /* Triam UAT 01-12-2026: what was entered or chosen reads in bold, dark text on every screen (onboarding, profiles,
+     prospects, static data), also on view-only screens where the browser would grey it out. Placeholders and the
+     empty "— select —" choice stay light. :where() keeps these at zero weight, so a page's own classes still win. */
+  :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea) {
+    font-weight: 600;
+    color: #111827;
+  }
+  :where(input, textarea)::placeholder { font-weight: 400; color: #9ca3af; }
+  :where(select:has(option[value=""]:checked)) { font-weight: 400; color: #6b7280; }
+  :where(select) option { font-weight: 400; color: #111827; }
+  :where(input, select, textarea):disabled { color: #111827; -webkit-text-fill-color: #111827; opacity: 1; }
+
+  /* Tick boxes and radio buttons drawn in Triam navy: a solid box with a white tick, clear also when view-only. */
+  input[type="checkbox"], input[type="radio"] {
+    appearance: none;
+    -webkit-appearance: none;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    display: inline-grid;
+    place-content: center;
+    vertical-align: -3px;
+    background: #fff;
+    border: 1.5px solid #9ca3af;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  input[type="radio"] { border-radius: 9999px; }
+  input[type="checkbox"]:checked { background: #1a3a5c; border-color: #1a3a5c; }
+  input[type="checkbox"]:checked::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    background: #fff;
+    clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+  }
+  input[type="checkbox"]:indeterminate { background: #1a3a5c; border-color: #1a3a5c; }
+  input[type="checkbox"]:indeterminate::before { content: ""; width: 8px; height: 2px; background: #fff; }
+  input[type="radio"]:checked { border: 5px solid #1a3a5c; }
+  input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outline: 2px solid #c9a227; outline-offset: 2px; }
+  input[type="checkbox"]:disabled, input[type="radio"]:disabled { cursor: default; }
+  input[type="checkbox"]:disabled:not(:checked), input[type="radio"]:disabled:not(:checked) { background: #f3f4f6; }
+  /* The text beside a ticked box or chosen radio is bold too. */
+  label:has(> input[type="checkbox"]:checked), label:has(> input[type="radio"]:checked) { font-weight: 600; color: #111827; }
 }
 /* Sign-in page (26-11-2026): messages fade in gently; nothing moves for people who ask for less motion. */
 @keyframes login-fade { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }

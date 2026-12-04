@@ -228,7 +228,7 @@ class AccountBase(_ClientFieldRules):
     is_regulated: Optional[bool] = None
     regulator_name: Optional[str] = None
     regulator_other: Optional[str] = Field(None, max_length=100)
-    license_category: Optional[str] = Field(None, max_length=25)
+    license_category: Optional[str] = Field(None, max_length=100)
     license_activities: Optional[str] = Field(None, max_length=250)
 
     registered_address: Optional[AddressBlock] = None
@@ -329,7 +329,7 @@ class AccountUpdate(_ClientFieldRules, MobilePairRules):
     is_regulated: Optional[bool] = None
     regulator_name: Optional[str] = None
     regulator_other: Optional[str] = Field(None, max_length=100)
-    license_category: Optional[str] = Field(None, max_length=25)
+    license_category: Optional[str] = Field(None, max_length=100)
     license_activities: Optional[str] = Field(None, max_length=250)
 
     registered_address: Optional[AddressBlock] = None
