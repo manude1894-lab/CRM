@@ -61,7 +61,7 @@ export default function ClientPicker({ clients = [], value, onChange, allLabel, 
         value={shown} placeholder={chosen || (allLabel && !value) ? undefined : placeholder}
         onFocus={() => setOpen(true)} onClick={() => setOpen(true)}
         onChange={(e) => { setQuery(e.target.value); setOpen(true); }} onKeyDown={keys}
-        className="w-full border border-gray-200 rounded-lg pl-3 pr-8 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-300 focus:border-brand-400 disabled:bg-gray-50 disabled:text-gray-500" />
+        className="w-full border border-gray-200 rounded-lg pl-3 pr-8 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-300 focus:border-brand-400 disabled:bg-gray-50" />
       <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none">
         <path d="M2 4.5 L6 8.5 L10 4.5" stroke="currentColor" strokeWidth="1.6" fill="none" />
       </svg>

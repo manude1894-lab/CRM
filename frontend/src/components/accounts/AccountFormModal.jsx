@@ -530,7 +530,7 @@ export default function AccountFormModal({ initialForm, users, countries, onClos
                   {form.regulator_name === "Other" && (
                     <Field label="Other Regulator" required={req("regulator_other")} invalid={miss("regulator_other")}><Input value={form.regulator_other} onChange={set("regulator_other")} /></Field>
                   )}
-                  <Field label="License Category" required={req("license_category")} invalid={miss("license_category")}><Input value={form.license_category} onChange={set("license_category")} maxLength={25} /></Field>
+                  <Field label="License Category" required={req("license_category")} invalid={miss("license_category")}><Input value={form.license_category} onChange={set("license_category")} maxLength={100} /></Field>
                   <Field label="Current regulatory license expiry" required={req("regulatory_license_expiry_date")} invalid={miss("regulatory_license_expiry_date")}><DateInput min={today} value={form.regulatory_license_expiry_date || ""} onChange={set("regulatory_license_expiry_date")} /></Field>
                 </div>
               )}
@@ -742,7 +742,7 @@ export default function AccountFormModal({ initialForm, users, countries, onClos
               </ul>
             </div>
           )}
-          <fieldset disabled={!cddEditable} className="grid grid-cols-1 sm:grid-cols-2 gap-3 disabled:opacity-70">
+          <fieldset disabled={!cddEditable} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="CDD/AML Risk Level">
               <Select value={form.risk_rating || ""} onChange={set("risk_rating")}>
                 <option value="">— Not set —</option>

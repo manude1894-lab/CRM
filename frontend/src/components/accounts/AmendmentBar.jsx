@@ -77,6 +77,9 @@ export default function AmendmentBar({ accountId, refreshKey, onState, onDecided
     tone = "border-amber-300 bg-amber-50";
     title = `Amendment awaiting Compliance approval · ${count} change${count === 1 ? "" : "s"}`;
     text = `Submitted by ${req.maker_name || "—"} ${formatTimestamp(req.submitted_at)}. The client is locked until Compliance decides.`;
+    // Triam UAT 01-12-2026: say why this CO has no Approve button, and who can approve it.
+    if (state.blocked_reason) text += ` ${state.blocked_reason}.`;
+    if ((state.pending_with || []).length) text += ` Pending with: ${state.pending_with.join(", ")}.`;
   }
 
   return (

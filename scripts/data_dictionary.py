@@ -82,7 +82,7 @@ CLIENT = {
     "is_regulated": (COMPANY, "Yes / No", ""),
     "regulator_name": ("When regulated", "Master list: regulators, or Other", ""),
     "regulator_other": ("When Regulator is Other", "", ""),
-    "license_category": ("When regulated", "", "At most 25 characters"),
+    "license_category": ("When regulated", "", "At most 100 characters"),
     "regulatory_license_expiry_date": ("When regulated", "", "Not before today when entered"),
     "lei_number": ("No", "", "Up to 20 letters and digits"),
     "lei_expiry_date": ("No", "", "Not before today when entered"),

@@ -470,8 +470,8 @@ def _period(date_from, date_to) -> str:
     return " to ".join(shown) or "all time"
 
 
-VISIT_COLUMNS = ["Date of Report", "Call / Visit", "Client ID", "Client Name", "Client Tag", "RM Name"]
 NOT_DONE_DAYS = 90  # the period looked at when no dates are given
+ANCHOR, NON_ANCHOR, OTHER = "Anchor RM", "Non-anchor RM", "Other"
 
 
 def _final_reports(db: Session, user: User, accounts: dict) -> list:
@@ -480,38 +480,103 @@ def _final_reports(db: Session, user: User, accounts: dict) -> list:
             .order_by(Activity.activity_date.desc(), Activity.id.desc()).all())
 
 
+def _kind(r) -> str:
+    return "Visit" if r.activity_type.value == "Visit Report" else "Call"
+
+
+class _People:
+    """One key per person across their logins (one login per role), so a report made under an RM's other login
+    still counts for that RM."""
+    def __init__(self, db: Session):
+        self.db, self._keys = db, {}
+
+    def key(self, user_id: Optional[int]) -> Optional[int]:
+        if not user_id:
+            return None
+        if user_id not in self._keys:
+            u = self.db.get(User, user_id)
+            self._keys[user_id] = u.person_key if u else user_id
+        return self._keys[user_id]
+
+
+def _client_rms(a: Account) -> list[tuple[int, str]]:
+    """The client's RMs and their role: the Anchor RM first, then each Non-anchor RM."""
+    out = [(a.spoc_id, ANCHOR)] if a.spoc_id else []
+    return out + [(i, NON_ANCHOR) for i in (a.non_anchor_rm_ids or []) if i and i != a.spoc_id]
+
+
+def _rm_filter(f: "Filters"):
+    """Triam UAT 30-11-2026 row 218: on the call / visit reports the RM filter matches the RM in either role,
+    Anchor or Non-anchor, and keeps only that RM's lines."""
+    rm_id, f = f.rm_id, Filters(f.entity, f.department_id, f.tag, None, f.account_id)
+    return f, rm_id
+
+
 def visits_recorded(db: Session, user: User, date_from=None, date_to=None, f: "Filters" = None) -> dict:
-    """Row 190: the calls and visits recorded (saved as final) in the period; latest first."""
-    f, names = f or Filters(), _Names(db)
+    """Row 190, by RM (Triam UAT 30-11-2026 row 218): for each client, every RM who held calls / visits (saved as
+    final) in the period - its Anchor RM, its Non-anchor RMs, or anyone else who reported - with how many, and
+    the last one. By client, the Anchor RM first."""
+    f, rm_id = _rm_filter(f or Filters())
+    names, people = _Names(db), _People(db)
     accounts = {a.id: a for a in _accounts(db, user) if f.passes(db, a)}
-    rows = [[_iso(r.activity_date), "Visit" if r.activity_type.value == "Visit Report" else "Call", _client_ref(accounts[r.account_id]),
-             accounts[r.account_id].company_name, names.tags(accounts[r.account_id]), names(r.owner_id)]
-            for r in _final_reports(db, user, accounts) if _within(r.activity_date, date_from, date_to)]
-    return {"title": f"Calls / visits recorded ({_period(date_from, date_to)})", "columns": VISIT_COLUMNS, "rows": rows}
+    held: dict[tuple, dict] = {}
+    for r in _final_reports(db, user, accounts):
+        if not _within(r.activity_date, date_from, date_to):
+            continue
+        line = held.setdefault((r.account_id, people.key(r.owner_id)), {"Call": 0, "Visit": 0, "last": r, "owner": r.owner_id})
+        line[_kind(r)] += 1
+    order = {ANCHOR: 0, NON_ANCHOR: 1, OTHER: 2}
+    rows = []
+    for (acc_id, person), line in held.items():
+        a = accounts[acc_id]
+        roles = {people.key(i): role for i, role in reversed(_client_rms(a))}
+        role = roles.get(person, OTHER)
+        rm = next((i for i, _ in _client_rms(a) if people.key(i) == person), line["owner"])
+        if rm_id and person != people.key(rm_id):
+            continue
+        last = line["last"]
+        rows.append((a.company_name.lower(), order[role], names(rm).lower(),
+                     [_client_ref(a), a.company_name, names.tags(a), names(rm), role, line["Call"], line["Visit"],
+                      line["Call"] + line["Visit"], _iso(last.activity_date), _kind(last)]))
+    rows.sort(key=lambda t: t[:3])
+    return {"title": f"Calls / visits held, by client and RM ({_period(date_from, date_to)})",
+            "columns": ["Client ID", "Client Name", "Client Tag", "RM Name", "RM Role", "Calls", "Visits", "Total",
+                        "Last Report Date", "Last Report Type"],
+            "rows": [r[-1] for r in rows]}
 
 
 def visits_not_done(db: Session, user: User, date_from=None, date_to=None, f: "Filters" = None) -> dict:
-    """Row 194: clients Triam services with no call or visit recorded in the period (the last 90 days when no dates
-    are given), with their last call / visit, if any; the longest without one first."""
-    f, names, today = f or Filters(), _Names(db), _today()
+    """Row 194, by RM (Triam UAT 30-11-2026 row 218): for each client Triam services, each of its RMs (Anchor and
+    Non-anchor) who held no call or visit in the period (the last 90 days when no dates are given), with that RM's
+    last call / visit on the client, if any; the longest without one first."""
+    f, rm_id = _rm_filter(f or Filters())
+    names, people, today = _Names(db), _People(db), _today()
     date_from = date_from or (today - timedelta(days=NOT_DONE_DAYS) if not date_to else None)
     date_to = date_to or today
     accounts = {a.id: a for a in _accounts(db, user) if a.profile_status in SERVICED and f.passes(db, a)}
     last, seen_in_period = {}, set()
     for r in _final_reports(db, user, accounts):
-        last.setdefault(r.account_id, r)
+        key = (r.account_id, people.key(r.owner_id))
+        if r.activity_date <= date_to:
+            last.setdefault(key, r)
         if _within(r.activity_date, date_from, date_to):
-            seen_in_period.add(r.account_id)
+            seen_in_period.add(key)
     rows = []
-    for a in sorted(accounts.values(), key=lambda a: (last[a.id].activity_date if a.id in last else date.min, a.company_name.lower())):
-        if a.id in seen_in_period:
-            continue
-        r = last.get(a.id)
-        rows.append([_iso(r.activity_date) if r else None,
-                     ("Visit" if r.activity_type.value == "Visit Report" else "Call") if r else "None yet",
-                     _client_ref(a), a.company_name, names.tags(a), names(a.spoc_id)])
-    return {"title": f"Clients with no call / visit ({_period(date_from, date_to)})",
-            "columns": ["Last Report", "Last Call / Visit", "Client ID", "Client Name", "Client Tag", "RM Name"], "rows": rows}
+    for a in accounts.values():
+        for rm, role in _client_rms(a):
+            key = (a.id, people.key(rm))
+            if key in seen_in_period or (rm_id and key[1] != people.key(rm_id)):
+                continue
+            r = last.get(key)
+            rows.append(((r.activity_date if r else date.min), a.company_name.lower(), role != ANCHOR,
+                         [_iso(r.activity_date) if r else None, _kind(r) if r else "None yet",
+                          (today - r.activity_date).days if r else None,
+                          _client_ref(a), a.company_name, names.tags(a), names(rm), role]))
+    rows.sort(key=lambda t: t[:3])
+    return {"title": f"Clients with no call / visit, by RM ({_period(date_from, date_to)})",
+            "columns": ["Last Report by this RM", "Last Call / Visit", "Days Since", "Client ID", "Client Name",
+                        "Client Tag", "RM Name", "RM Role"],
+            "rows": [r[-1] for r in rows]}
 
 
 def amendments_report(db: Session, user: User, date_from=None, date_to=None, f: "Filters" = None) -> dict:
@@ -653,8 +718,8 @@ REPORTS = {
     "invoices-pending": "Raising invoices pending",
     "service-requests-ageing": "Service requests status and ageing",
     "data-quality": "Client data to correct",
-    "visits-recorded": "Calls / visits recorded (date range)",
-    "visits-not-done": "Clients with no call / visit (date range)",
+    "visits-recorded": "Calls / visits held, by client and RM (date range)",
+    "visits-not-done": "Clients with no call / visit, by RM (date range)",
 }
 
 

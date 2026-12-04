@@ -63,6 +63,7 @@ class ApprovalRead(BaseModel):
     client_id: Optional[str] = None
     temp_id: Optional[str] = None
     account_type: Optional[str] = None
+    pending_with: list[str] = []  # who may decide it now (Triam UAT 01-12-2026)
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -108,4 +109,6 @@ class AmendmentState(BaseModel):
     diff: Optional[dict] = None
     preview: Optional[dict] = None  # staged client + parties (maker only)
     actions: list[str]
+    blocked_reason: Optional[str] = None  # why this approver can't decide it (maker / client's RM)
+    pending_with: list[str] = []  # who can (Triam UAT 01-12-2026)
     documents: list[dict] = []  # supporting documents filed with the amendment (Triam UAT 27-11-2026)

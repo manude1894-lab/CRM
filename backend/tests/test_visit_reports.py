@@ -23,10 +23,10 @@ def test_recorded_lists_final_reports_in_the_period(db, make_user, make_account)
     _report(db, b, rm, 40)
     _report(db, a, rm, 1, final=False)  # a draft is not "recorded"
     rep = rpt.run(db, rm, "visits-recorded", date_from=date.today() - timedelta(days=7))
-    assert rep["columns"] == ["Date of Report", "Call / Visit", "Client ID", "Client Name", "Client Tag", "RM Name"]
-    assert [(r[1], r[3], r[5]) for r in rep["rows"]] == [("Visit", "Alpha Ltd", "Rita RM")]
+    # Triam UAT 30-11-2026 row 218: one line per client and RM, with the count and the last one
+    assert [(r[1], r[3], r[4], r[6], r[9]) for r in rep["rows"]] == [("Alpha Ltd", "Rita RM", "Anchor RM", 1, "Visit")]
     only_b = rpt.run(db, rm, "visits-recorded", account_id=b.id)
-    assert [r[3] for r in only_b["rows"]] == ["Beta Ltd"]
+    assert [r[1] for r in only_b["rows"]] == ["Beta Ltd"]
 
 
 def test_not_done_lists_clients_without_a_call_or_visit(db, make_user, make_account):
@@ -38,7 +38,7 @@ def test_not_done_lists_clients_without_a_call_or_visit(db, make_user, make_acco
     _report(db, a, rm, 3)
     _report(db, b, rm, 120)
     rep = rpt.run(db, rm, "visits-not-done")  # the last 90 days
-    rows = {r[3]: r for r in rep["rows"]}
+    rows = {r[4]: r for r in rep["rows"]}
     assert set(rows) == {"Beta Ltd", "Never Called Ltd"}
     assert rows["Never Called Ltd"][1] == "None yet" and rows["Beta Ltd"][1] == "Call"
-    assert [r[3] for r in rep["rows"]][0] == "Never Called Ltd"  # longest without a call first
+    assert [r[4] for r in rep["rows"]][0] == "Never Called Ltd"  # longest without a call first

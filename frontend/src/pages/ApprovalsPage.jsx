@@ -48,7 +48,7 @@ export default function ApprovalsPage({ onNavigate }) {
   // Triam 22-11-2026: sortable columns and a page size.
   const view = useListView(rows, { key: "approvals", defaultSort: { by: "submitted", dir: "desc" }, resetOn: [tab, type],
     valueOf: (r, by) => ({ type: REQUEST_TYPE_LABEL[r.request_type] || r.request_type, client: r.company_name, maker: r.maker_name,
-      submitted: r.submitted_at, decided: r.decided_at }[by]) });
+      submitted: r.submitted_at, decided: r.decided_at, waiting: (r.pending_with || []).join(", ") }[by]) });
 
   const open = (r) => {
     // New client profiles are reviewed on the client screen itself, next to the information.
@@ -85,6 +85,7 @@ export default function ApprovalsPage({ onNavigate }) {
                 <SortTh label="Client" by="client" sort={view.sort} onSort={view.setSort} />
                 <SortTh label="Submitted by" by="maker" sort={view.sort} onSort={view.setSort} />
                 <SortTh label="Submitted" by="submitted" sort={view.sort} onSort={view.setSort} firstDir="desc" />
+                {level && <SortTh label="Pending with" by="waiting" sort={view.sort} onSort={view.setSort} />}
                 {!level && <SortTh label="Decision" by="decided" sort={view.sort} onSort={view.setSort} firstDir="desc" />}
                 <th className="py-2.5 px-4" />
               </tr>
@@ -111,6 +112,11 @@ export default function ApprovalsPage({ onNavigate }) {
                   </td>
                   <td className="py-2.5 px-4 text-xs text-gray-600">{r.maker_name || "—"}</td>
                   <td className="py-2.5 px-4 text-xs text-gray-600">{formatTimestamp(r.submitted_at)}</td>
+                  {level && (
+                    <td className="py-2.5 px-4 text-xs text-gray-700">
+                      {(r.pending_with || []).length ? r.pending_with.join(", ") : <span className="text-gray-400">No one can approve it yet</span>}
+                    </td>
+                  )}
                   {!level && (
                     <td className="py-2.5 px-4 text-xs text-gray-600">
                       {r.checker_name || "—"} · {formatTimestamp(r.decided_at)}
@@ -125,7 +131,7 @@ export default function ApprovalsPage({ onNavigate }) {
                 </tr>
               ))}
               {rows.length === 0 && (
-                <tr><td colSpan={6} className="py-10 text-center text-sm text-gray-500">{level ? "Nothing waiting at this level." : `No ${tab.toLowerCase()} requests.`}</td></tr>
+                <tr><td colSpan={7} className="py-10 text-center text-sm text-gray-500">{level ? "Nothing waiting at this level." : `No ${tab.toLowerCase()} requests.`}</td></tr>
               )}
             </tbody>
           </table>
@@ -196,7 +202,12 @@ function ReviewModal({ row, onClose, onDecided, onNavigate }) {
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-100">
           <button onClick={goto} className="text-xs text-brand-600 hover:underline">Open the full client</button>
           {actions.length > 0 && <DecisionButtons actions={actions} busy={busy} onAction={act} />}
-          {isCurrent && actions.length === 0 && !readOnly && <span className="text-[11px] text-gray-500">You submitted this, so another approver must review it.</span>}
+          {isCurrent && actions.length === 0 && !readOnly && (
+            <span className="text-[11px] text-gray-600">
+              {state?.blocked_reason ? `${state.blocked_reason}.` : "Only Compliance (CO / MLRO) approves an amendment."}
+              {(state?.pending_with || []).length > 0 && <> Pending with: <strong>{state.pending_with.join(", ")}</strong>.</>}
+            </span>
+          )}
         </div>
       </div>
     </Modal>
